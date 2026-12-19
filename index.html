@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BarberCaja" />
+  <meta name="description" content="BarberCaja: contabilidad personal offline para barberos. Registra cortes, comisiones, vales y cuadre de caja." />
+  <title>BarberCaja — Contabilidad Barbero</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabecera fija superior -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <span class="pole-stripe"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">Barber<span class="gold-text">Caja</span></h1>
+          <p class="brand-subtitle" id="header-subtitle">Cargando...</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-install-pwa" class="pill-btn hidden" aria-label="Instalar aplicación">
+          Instalar
+        </button>
+        <button type="button" id="header-rate-pill" class="rate-pill" title="Ir a ajustes de tarifa">
+          <span id="header-rate-text">$20.000 · 50%</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido principal por pestañas -->
+    <main class="app-main">
+      <!-- ==================== PESTAÑA INICIO ==================== -->
+      <section id="tab-inicio" class="tab-view active" aria-label="Inicio">
+        <!-- Botones principales de acción rápida -->
+        <div class="quick-actions-grid">
+          <div class="cut-action-wrap">
+            <button type="button" id="btn-open-cut" class="hero-btn hero-btn-cut">
+              <span class="hero-btn-icon" aria-hidden="true">✂️</span>
+              <span class="hero-btn-body">
+                <span class="hero-btn-title">+ Registrar Corte</span>
+                <span class="hero-btn-sub" id="cut-btn-sub">Por defecto $20.000 · Ganas $10.000</span>
+              </span>
+            </button>
+            <button type="button" id="btn-express-cut" class="express-cut-btn" title="Guardar corte inmediato con valores por defecto">
+              <span>⚡ 1 toque</span>
+              <strong id="express-cut-price">$20.000</strong>
+            </button>
+          </div>
+
+          <button type="button" id="btn-open-expense" class="hero-btn hero-btn-expense">
+            <span class="hero-btn-icon" aria-hidden="true">🧾</span>
+            <span class="hero-btn-body">
+              <span class="hero-btn-title">- Registrar Vale / Gasto</span>
+              <span class="hero-btn-sub">Vale de barbería o gasto personal</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Tarjeta Resumen de Hoy -->
+        <article class="summary-card summary-card-today">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">BALANCE DE HOY</span>
+              <h2 class="card-title" id="today-label">Hoy</h2>
+            </div>
+            <div class="net-badge">
+              <span class="net-badge-label">Saldo neto a cobrar</span>
+              <strong class="net-badge-value gold-text" id="today-net">$0</strong>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">Cortes</span>
+              <strong class="metric-value" id="today-cuts">0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Mi ganancia</span>
+              <strong class="metric-value emerald-text" id="today-earnings">$0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Vales barbería</span>
+              <strong class="metric-value red-text" id="today-vales">$0</strong>
+            </div>
+          </div>
+          <p class="personal-footnote hidden" id="today-personal-note"></p>
+        </article>
+
+        <!-- Tarjeta Resumen del Mes Actual -->
+        <article class="summary-card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">ACUMULADO DEL MES</span>
+              <h2 class="card-title" id="month-label">Mes actual</h2>
+            </div>
+            <div class="net-badge">
+              <span class="net-badge-label">Neto del mes</span>
+              <strong class="net-badge-value gold-text" id="month-net">$0</strong>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-label">Cortes</span>
+              <strong class="metric-value" id="month-cuts">0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Mi ganancia</span>
+              <strong class="metric-value emerald-text" id="month-earnings">$0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Vales barbería</span>
+              <strong class="metric-value red-text" id="month-vales">$0</strong>
+            </div>
+          </div>
+          <p class="personal-footnote hidden" id="month-personal-note"></p>
+        </article>
+
+        <!-- Lista de movimientos de hoy -->
+        <section class="movements-section">
+          <div class="section-header">
+            <h3>Movimientos de hoy</h3>
+            <span class="count-pill" id="today-movements-count">0</span>
+          </div>
+          <div id="today-movements-list" class="movements-list"></div>
+        </section>
+      </section>
+
+      <!-- ==================== PESTAÑA CALENDARIO ==================== -->
+      <section id="tab-calendario" class="tab-view" aria-label="Calendario">
+        <article class="calendar-card">
+          <div class="calendar-nav">
+            <button type="button" id="cal-prev" class="icon-nav-btn" aria-label="Mes anterior">◀</button>
+            <div class="calendar-title-group">
+              <h2 id="cal-month-title">Diciembre 2026</h2>
+              <button type="button" id="cal-today-btn" class="text-link-btn">Ir a hoy</button>
+            </div>
+            <button type="button" id="cal-next" class="icon-nav-btn" aria-label="Mes siguiente">▶</button>
+          </div>
+
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div id="cal-grid" class="calendar-grid" role="grid"></div>
+
+          <div class="calendar-legend">
+            <span class="legend-item"><i class="legend-badge-cut"></i> Cantidad de cortes</span>
+            <span class="legend-item"><i class="dot dot-vale"></i> Vale barbería</span>
+            <span class="legend-item"><i class="dot dot-personal"></i> Gasto personal</span>
+          </div>
+        </article>
+
+        <!-- Detalle del día seleccionado -->
+        <article class="day-detail-card">
+          <div class="day-detail-header">
+            <div>
+              <span class="card-eyebrow">DETALLE DEL DÍA</span>
+              <h3 id="cal-selected-date-label">Selecciona un día</h3>
+            </div>
+            <div class="day-add-actions">
+              <button type="button" id="btn-cal-add-cut" class="mini-btn mini-btn-emerald">+ Corte</button>
+              <button type="button" id="btn-cal-add-expense" class="mini-btn mini-btn-red">- Vale</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid metrics-grid-4">
+            <div class="metric-box">
+              <span class="metric-label">Cortes</span>
+              <strong class="metric-value" id="cal-day-cuts">0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Ganancia</span>
+              <strong class="metric-value emerald-text" id="cal-day-earnings">$0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Vales</span>
+              <strong class="metric-value red-text" id="cal-day-vales">$0</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Neto</span>
+              <strong class="metric-value gold-text" id="cal-day-net">$0</strong>
+            </div>
+          </div>
+          <p class="personal-footnote hidden" id="cal-day-personal-note"></p>
+
+          <div id="cal-day-list" class="movements-list"></div>
+        </article>
+      </section>
+
+      <!-- ==================== PESTAÑA RESUMEN (CUADRE) ==================== -->
+      <section id="tab-resumen" class="tab-view" aria-label="Resumen y cuadre de caja">
+        <article class="summary-card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">CUADRE DE CAJA</span>
+              <h2 class="card-title">Periodo a liquidar</h2>
+            </div>
+          </div>
+
+          <div class="preset-chips" role="group" aria-label="Rangos rápidos">
+            <button type="button" class="chip-btn" data-range="today">Hoy</button>
+            <button type="button" class="chip-btn" data-range="week">Esta semana</button>
+            <button type="button" class="chip-btn" data-range="fortnight">Quincena</button>
+            <button type="button" class="chip-btn" data-range="month">Este mes</button>
+          </div>
+
+          <div class="date-range-inputs">
+            <label class="field-group">
+              <span>Desde</span>
+              <input type="date" id="range-from" />
+            </label>
+            <label class="field-group">
+              <span>Hasta</span>
+              <input type="date" id="range-to" />
+            </label>
+          </div>
+        </article>
+
+        <article class="breakdown-card">
+          <div class="net-payout-banner">
+            <span>TOTAL NETO QUE ME DEBEN PAGAR</span>
+            <strong id="rep-net" class="gold-text">$0</strong>
+          </div>
+
+          <div class="breakdown-rows">
+            <div class="breakdown-row">
+              <span>Total de cortes realizados</span>
+              <strong id="rep-cuts">0</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Total generado bruto (100%)</span>
+              <strong id="rep-gross">$0</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Mi ganancia acumulada</span>
+              <strong id="rep-earnings" class="emerald-text">$0</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Parte de la barbería</span>
+              <strong id="rep-shop">$0</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Total vales de la barbería</span>
+              <strong id="rep-vales" class="red-text">-$0</strong>
+            </div>
+          </div>
+
+          <div class="personal-separate-box">
+            <div>
+              <span class="personal-box-title">Gastos personales (aparte)</span>
+              <small>Informativo · No se descuenta de tu pago</small>
+            </div>
+            <strong id="rep-personal">$0</strong>
+          </div>
+
+          <button type="button" id="btn-copy-whatsapp" class="primary-action-btn whatsapp-btn">
+            <span>📋 Copiar resumen para WhatsApp</span>
+          </button>
+
+          <details class="whatsapp-preview-details">
+            <summary>Ver vista previa del texto</summary>
+            <pre id="whatsapp-preview-text" class="whatsapp-preview"></pre>
+          </details>
+        </article>
+      </section>
+
+      <!-- ==================== PESTAÑA AJUSTES ==================== -->
+      <section id="tab-ajustes" class="tab-view" aria-label="Ajustes">
+        <article class="settings-card">
+          <span class="card-eyebrow">CONFIGURACIÓN DE TARIFA</span>
+          <h2 class="card-title">Valores por defecto</h2>
+          <p class="settings-help">
+            Cada corte guarda el precio y porcentaje de su momento. Cambiar estos valores aquí solo aplica a los cortes nuevos.
+          </p>
+
+          <form id="settings-form" class="settings-form">
+            <label class="field-group">
+              <span>Precio por defecto del corte (COP)</span>
+              <div class="input-with-prefix">
+                <span class="input-prefix">$</span>
+                <input type="text" id="set-price" inputmode="numeric" autocomplete="off" placeholder="20.000" required />
+              </div>
+            </label>
+
+            <label class="field-group">
+              <span>Mi porcentaje de comisión (%)</span>
+              <div class="input-with-suffix">
+                <input type="number" id="set-percentage" min="0" max="100" step="1" inputmode="numeric" placeholder="50" required />
+                <span class="input-suffix">%</span>
+              </div>
+            </label>
+
+            <div class="rate-preview-box" id="settings-rate-preview">
+              Con $20.000 al 50%, ganas <strong class="emerald-text">$10.000</strong> por corte.
+            </div>
+
+            <button type="submit" class="primary-action-btn emerald-btn">
+              Guardar configuración
+            </button>
+          </form>
+        </article>
+
+        <article class="settings-card">
+          <span class="card-eyebrow">COPIA DE SEGURIDAD</span>
+          <h2 class="card-title">Respaldo de historial</h2>
+          <p class="settings-help">
+            Guarda una copia de tus cuentas en tu celular para no perder nada si cambias de teléfono o limpias el navegador.
+          </p>
+
+          <div class="backup-actions">
+            <button type="button" id="btn-export-json" class="secondary-action-btn">
+              ⬇️ Exportar respaldo (JSON)
+            </button>
+            <label class="secondary-action-btn file-label-btn">
+              ⬆️ Importar respaldo (JSON)
+              <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+            </label>
+          </div>
+          <p class="storage-stats" id="storage-stats-text"></p>
+        </article>
+
+        <article class="settings-card danger-card">
+          <span class="card-eyebrow red-text">ZONA DE PELIGRO</span>
+          <h2 class="card-title">Reiniciar aplicación</h2>
+          <p class="settings-help">
+            Elimina todos los cortes, vales, gastos y restaura la configuración inicial. Esta acción no se puede deshacer.
+          </p>
+          <button type="button" id="btn-clear-all" class="danger-action-btn">
+            🗑️ Borrar todos los datos
+          </button>
+        </article>
+      </section>
+    </main>
+
+    <!-- Navegación inferior fija -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button type="button" class="nav-item active" data-tab="inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="calendario">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8H5v10h14V10z"/></svg>
+        <span>Calendario</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="resumen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4v-2zm2-4h3v3H6v-3zm5-5h3v8h-3v-8zm5-5h3v13h-3V5z"/></svg>
+        <span>Resumen</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="ajustes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7zm7.4-2.8 1.9 1.5a.5.5 0 0 1 .1.6l-1.8 3.1a.5.5 0 0 1-.6.2l-2.2-.9a6.8 6.8 0 0 1-1.6.9l-.3 2.4a.5.5 0 0 1-.5.4h-3.6a.5.5 0 0 1-.5-.4l-.3-2.4a6.8 6.8 0 0 1-1.6-.9l-2.2.9a.5.5 0 0 1-.6-.2L2.6 14.8a.5.5 0 0 1 .1-.6l1.9-1.5a7.2 7.2 0 0 1 0-1.4L2.7 9.8a.5.5 0 0 1-.1-.6l1.8-3.1a.5.5 0 0 1 .6-.2l2.2.9c.5-.4 1-.7 1.6-.9l.3-2.4a.5.5 0 0 1 .5-.4h3.6a.5.5 0 0 1 .5.4l.3 2.4c.6.2 1.1.5 1.6.9l2.2-.9a.5.5 0 0 1 .6.2l1.8 3.1a.5.5 0 0 1-.1.6l-1.9 1.5c.1.5.1.9 0 1.4z"/></svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALES BOTTOM SHEET ==================== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Modal: Registrar / Editar Corte -->
+  <section id="sheet-cut" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-cut-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h3 id="sheet-cut-title">Registrar Corte</h3>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Cerrar">✕</button>
+    </div>
+
+    <form id="cut-form" class="sheet-form">
+      <input type="hidden" id="cut-edit-id" />
+
+      <div class="cut-summary-banner">
+        <div>
+          <span class="banner-label">Valor del servicio</span>
+          <strong id="cut-banner-price" class="banner-price">$20.000</strong>
+        </div>
+        <div class="banner-right">
+          <span class="banner-label">Tu ganancia (<span id="cut-banner-pct">50</span>%)</span>
+          <strong id="cut-banner-earned" class="banner-earned emerald-text">$10.000</strong>
+        </div>
+      </div>
+
+      <!-- Chips rápidos para extras comunes -->
+      <div class="quick-extras">
+        <button type="button" class="chip-btn extra-chip" data-extra-add="0" data-extra-note="">Solo corte</button>
+        <button type="button" class="chip-btn extra-chip" data-extra-add="5000" data-extra-note="Corte + Cejas">+ Cejas ($5k)</button>
+        <button type="button" class="chip-btn extra-chip" data-extra-add="5000" data-extra-note="Corte + Barba">+ Barba ($5k)</button>
+        <button type="button" class="chip-btn extra-chip" data-extra-add="10000" data-extra-note="Combo completo">+ Combo ($10k)</button>
+      </div>
+
+      <!-- Sección desplegable opcional -->
+      <button type="button" id="toggle-cut-options" class="expand-toggle-btn" aria-expanded="false">
+        <span>✏️ Editar valor, porcentaje, nota o fecha</span>
+        <span id="toggle-cut-chevron">▾</span>
+      </button>
+
+      <div id="cut-extra-fields" class="collapsible-fields hidden">
+        <div class="two-col-fields">
+          <label class="field-group">
+            <span>Valor total (COP)</span>
+            <div class="input-with-prefix">
+              <span class="input-prefix">$</span>
+              <input type="text" id="cut-price" inputmode="numeric" autocomplete="off" required />
+            </div>
+          </label>
+          <label class="field-group">
+            <span>Porcentaje (%)</span>
+            <div class="input-with-suffix">
+              <input type="number" id="cut-pct" min="0" max="100" step="1" inputmode="numeric" required />
+              <span class="input-suffix">%</span>
+            </div>
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span>Nota opcional</span>
+          <input type="text" id="cut-note" maxlength="120" placeholder="Ej: Degradado + barba + cejas" />
+        </label>
+
+        <div class="two-col-fields">
+          <label class="field-group">
+            <span>Fecha</span>
+            <input type="date" id="cut-date" required />
+          </label>
+          <label class="field-group">
+            <span>Hora</span>
+            <input type="time" id="cut-time" required />
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" id="cut-submit-btn" class="primary-action-btn emerald-btn">
+        Guardar Corte · $20.000
+      </button>
+    </form>
+  </section>
+
+  <!-- Modal: Registrar / Editar Vale o Gasto -->
+  <section id="sheet-expense" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-expense-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h3 id="sheet-expense-title">Registrar Vale / Gasto</h3>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Cerrar">✕</button>
+    </div>
+
+    <form id="expense-form" class="sheet-form">
+      <input type="hidden" id="expense-edit-id" />
+
+      <div class="field-group">
+        <span>Tipo de movimiento (obligatorio)</span>
+        <div class="type-selector-grid">
+          <label class="type-option type-option-vale">
+            <input type="radio" name="expenseType" value="vale" required />
+            <span class="type-option-card">
+              <strong>Vale / Préstamo barbería</strong>
+              <small>Se descuenta de mi pago</small>
+            </span>
+          </label>
+          <label class="type-option type-option-personal">
+            <input type="radio" name="expenseType" value="personal" required />
+            <span class="type-option-card">
+              <strong>Gasto personal</strong>
+              <small>Solo informativo, no descuenta</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <label class="field-group">
+        <span>Monto (COP)</span>
+        <div class="input-with-prefix">
+          <span class="input-prefix">$</span>
+          <input type="text" id="expense-amount" inputmode="numeric" autocomplete="off" placeholder="10.000" required />
+        </div>
+      </label>
+
+      <div class="quick-extras">
+        <button type="button" class="chip-btn amount-chip" data-amt="5000">$5.000</button>
+        <button type="button" class="chip-btn amount-chip" data-amt="10000">$10.000</button>
+        <button type="button" class="chip-btn amount-chip" data-amt="20000">$20.000</button>
+        <button type="button" class="chip-btn amount-chip" data-amt="50000">$50.000</button>
+      </div>
+
+      <label class="field-group">
+        <span>Descripción</span>
+        <input type="text" id="expense-desc" maxlength="120" placeholder="Ej: Coca-Cola, Préstamo, Almuerzo" required />
+      </label>
+
+      <div class="quick-extras">
+        <button type="button" class="chip-btn desc-chip" data-desc="Coca-Cola">Coca-Cola</button>
+        <button type="button" class="chip-btn desc-chip" data-desc="Almuerzo">Almuerzo</button>
+        <button type="button" class="chip-btn desc-chip" data-desc="Préstamo">Préstamo</button>
+        <button type="button" class="chip-btn desc-chip" data-desc="Transporte">Transporte</button>
+      </div>
+
+      <div class="two-col-fields">
+        <label class="field-group">
+          <span>Fecha</span>
+          <input type="date" id="expense-date" required />
+        </label>
+        <label class="field-group">
+          <span>Hora</span>
+          <input type="time" id="expense-time" required />
+        </label>
+      </div>
+
+      <button type="submit" id="expense-submit-btn" class="primary-action-btn red-btn">
+        Guardar Movimiento
+      </button>
+    </form>
+  </section>
+
+  <!-- Modal: Confirmación genérica / Doble confirmación / Importación -->
+  <section id="sheet-confirm" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h3 id="confirm-title">Confirmar</h3>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Cerrar">✕</button>
+    </div>
+    <div id="confirm-body" class="confirm-body"></div>
+  </section>
+
+  <!-- Toast de notificaciones rápidas -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
